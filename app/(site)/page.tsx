@@ -7,7 +7,6 @@ import CallToAction from "../../components/CallToAction";
 import RecentBlogs from "../../components/RecentBlogs";
 import ContactPreview from "../../components/ContactPreview";
 
-// Sayfanın paneldeki değişiklikleri 60 saniyede bir otomatik güncellemesi (ISR) için:
 export const revalidate = 60;
 
 // 1. DİNAMİK SEO, CANONICAL & OPEN GRAPH
@@ -22,7 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
     settings?.meta_title ||
     "Antalya EMDR Terapisi ve Psikolojik Danışmanlık | Meryem Gül Eren";
 
-  // Veritabanında "tedavi" kelimesi kalmışsa otomatik temizler
   const rawDescription =
     settings?.meta_description ||
     "Antalya'da Avrupa Akredite EMDR uzmanı eşliğinde EMDR terapisi, bireysel danışmanlık, çift-aile danışmanlığı ve online psikolog desteği.";
@@ -53,20 +51,31 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const { data: settings } = await supabase
-    .from("site_settings")
-    .select("*")
-    .limit(1)
-    .single();
+  // Tüm ana sayfa verilerini sunucuda paralel olarak çekiyoruz
+  const [
+    { data: settings },
+    { data: homeData },
+    { data: services },
+    { data: blogs },
+  ] = await Promise.all([
+    supabase.from("site_settings").select("*").limit(1).single(),
+    supabase.from("home_page").select("*").eq("id", 1).single(),
+    supabase.from("services").select("*").order("sort_order", { ascending: true }),
+    supabase
+      .from("blogs")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(3),
+  ]);
 
-  // Adresteki parantez içi uyarı notunu Schema için temizliyoruz
   const cleanAddress = (
     settings?.address || "Meydan Kavağı ve Yeşilbahçe Mah., Muratpaşa / Antalya"
   )
     .replace(/\(.*?\)/g, "")
     .trim();
 
-  // 2. SCHEMA.ORG YAPISAL VERİSİ (MedicalClinic yerine ProfessionalService)
+  // 2. SCHEMA.ORG YAPISAL VERİSİ (ProfessionalService)
   const schemaData = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
@@ -94,17 +103,16 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Schema.org JSON-LD Scripti */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
       />
 
-      <Hero />
-      <Services />
+      <Hero data={homeData} />
+      <Services services={services || []} />
       <AboutSummary />
       <CallToAction />
-      <RecentBlogs />
+      <RecentBlogs blogs={blogs || []} />
       <ContactPreview />
     </div>
   );
