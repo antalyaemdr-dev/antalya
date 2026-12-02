@@ -63,7 +63,7 @@ export default function Header() {
               </div>
             </div>
 
-            <Link href="/emdr-danismanlik" className={`text-[15px] font-bold transition-colors py-2 ${pathname === "/emdr-danismanlik" ? "text-[#006699]" : "text-gray-700 hover:text-[#006699]"}`}>EMDR Danışmanlık</Link>
+            
             <Link href="/blog" className={`text-[15px] font-bold transition-colors py-2 ${pathname === "/blog" ? "text-[#006699]" : "text-gray-700 hover:text-[#006699]"}`}>Blog</Link>
             <Link href="/oneriler" className={`text-[15px] font-bold transition-colors py-2 ${pathname === "/oneriler" ? "text-[#006699]" : "text-gray-700 hover:text-[#006699]"}`}>Öneriler</Link>
             <Link href="/online-testler" className={`text-[15px] font-bold transition-colors py-2 ${pathname === "/online-testler" ? "text-[#006699]" : "text-gray-700 hover:text-[#006699]"}`}>Online Testler</Link>
